@@ -1,3 +1,7 @@
+// W13：原 TodoApp 整体提升为「/todos 这一页」的页面组件。
+// 状态逻辑、业务函数调用、localStorage 持久化全部原样搬过来，一行没改；
+// 变化只有两处：函数改名 TodoPage，外面多一层页面标题。
+// 路由切换会卸载本页（useState 重置），靠惰性初始化重新读 localStorage 恢复数据。
 import { useEffect, useState } from 'react';
 import {
   type Filter,
@@ -14,10 +18,10 @@ import {
 } from '../todo';
 import { loadTodos, saveTodos } from '../storage';
 import { useTheme } from '../theme';
-import { ThemeToggle } from './ThemeToggle';
-import { TodoForm } from './TodoForm';
-import { TodoFilters } from './TodoFilters';
-import { TodoList } from './TodoList';
+import { ThemeToggle } from '../components/ThemeToggle';
+import { TodoForm } from '../components/TodoForm';
+import { TodoFilters } from '../components/TodoFilters';
+import { TodoList } from '../components/TodoList';
 
 // Record<TextError, string>：以后 TextError 多一种原因，这里漏写提示会直接编译报错
 const ADD_ERROR: Record<TextError, string> = {
@@ -36,7 +40,7 @@ interface Msg {
 
 const NO_MSG: Msg = { text: '', isError: false };
 
-export function TodoApp() {
+export function TodoPage() {
   // 第二个 Context 消费者：读主题，页面配色交给 <html data-theme> 和 CSS 变量
   const { theme } = useTheme();
 
@@ -95,28 +99,34 @@ export function TodoApp() {
   const done = todos.filter((t) => t.completed).length;
 
   return (
-    <div className="todo">
-      <div className="todo-toolbar">
-        <ThemeToggle />
-        <span className="todo-theme">当前主题：{theme === 'light' ? '浅色' : '深色'}</span>
+    <section className="page">
+      <p className="page-eyebrow">07 · 待办清单</p>
+      <h1 className="page-title">待办清单</h1>
+      <p className="page-lead">数据存在浏览器里。切到首页再回来，靠 localStorage 恢复。</p>
+
+      <div className="todo">
+        <div className="todo-toolbar">
+          <ThemeToggle />
+          <span className="todo-theme">当前主题：{theme === 'light' ? '浅色' : '深色'}</span>
+        </div>
+        <TodoForm onAdd={handleAdd} />
+        <TodoFilters filter={filter} onChange={setFilter} />
+        <p className={msg.isError ? 'todo-msg is-error' : 'todo-msg'} role="status">
+          {msg.text}
+        </p>
+        <TodoList
+          todos={shown}
+          onToggle={(id) => commit(toggleTodo(todos, id))}
+          onDelete={(id) => commit(removeTodo(todos, id))}
+          onEdit={handleEdit}
+        />
+        <p className="todo-empty" hidden={shown.length > 0}>
+          {todos.length === 0 ? '还没有待办，先写一条试试。' : '这个筛选下没有待办。'}
+        </p>
+        <p className="todo-count" aria-live="polite">
+          {todos.length ? '共 ' + todos.length + ' 项，已完成 ' + done + ' 项' : ''}
+        </p>
       </div>
-      <TodoForm onAdd={handleAdd} />
-      <TodoFilters filter={filter} onChange={setFilter} />
-      <p className={msg.isError ? 'todo-msg is-error' : 'todo-msg'} role="status">
-        {msg.text}
-      </p>
-      <TodoList
-        todos={shown}
-        onToggle={(id) => commit(toggleTodo(todos, id))}
-        onDelete={(id) => commit(removeTodo(todos, id))}
-        onEdit={handleEdit}
-      />
-      <p className="todo-empty" hidden={shown.length > 0}>
-        {todos.length === 0 ? '还没有待办，先写一条试试。' : '这个筛选下没有待办。'}
-      </p>
-      <p className="todo-count" aria-live="polite">
-        {todos.length ? '共 ' + todos.length + ' 项，已完成 ' + done + ' 项' : ''}
-      </p>
-    </div>
+    </section>
   );
 }

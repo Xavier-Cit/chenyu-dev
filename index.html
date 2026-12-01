@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>陈屿</title>
+<title>陈屿 · 待办小站</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
@@ -28,6 +28,8 @@
     --nav-bg:rgba(20,22,26,.85);
   }
   *{ box-sizing:border-box; }
+  /* W13：简历正文下线，本页只剩 #root 外壳。.hero / .section / .entry / .hobby / .footer
+     这些板块样式暂时留着——改回单页时能直接用，且删除要连带改三处媒体查询，风险大于收益。 */
   html{ scroll-padding-top:var(--nav-h); }   /* 点击导航跳转时，不让吸顶导航盖住板块开头 */
   body{
     margin:0;
@@ -428,6 +430,99 @@
 
   /* ---------- 响应式断点（移动端优先，min-width 逐步增强）---------- */
   /* 600px：两列卡片各≥约260px才能放下最长的条目标题 */
+  /* ---------- W13：应用导航 + 页面容器（路由页面共用） ---------- */
+  .app-nav{
+    position:sticky;
+    top:0;
+    z-index:10;
+    display:flex;
+    align-items:center;
+    gap:24px;
+    height:var(--nav-h);
+    padding:0 20px;
+    background:var(--nav-bg);
+    -webkit-backdrop-filter:blur(6px);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+  }
+  .app-nav-link{
+    font-size:13px;
+    color:var(--ink-soft);
+    text-decoration:none;
+    white-space:nowrap;
+    align-self:stretch;                   /* 点击区域撑满整条导航高度 */
+    display:flex;
+    align-items:center;
+    border-bottom:2px solid transparent;  /* 先占位，高亮时不会把文字顶上去 */
+  }
+  .app-nav-link:hover{ color:var(--accent); }
+  /* NavLink 的 isActive 命中后加这个类：当前页在导航里一眼能看出来 */
+  .app-nav-link.is-active{
+    color:var(--accent);
+    font-weight:500;
+    border-bottom-color:var(--accent);
+  }
+  .app-nav-link:focus-visible{
+    outline:2px solid var(--accent);
+    outline-offset:-2px;
+  }
+  .app-main{ flex:1 0 auto; }
+
+  .page{
+    max-width:640px;
+    margin:0 auto;
+    padding:56px 20px;
+  }
+  .page-eyebrow{
+    font-size:13px;
+    color:var(--ink-soft);
+    letter-spacing:.02em;
+    margin:0 0 12px;
+  }
+  .page-title{
+    font-family:"Noto Serif SC", serif;
+    font-weight:600;
+    font-size:30px;
+    line-height:1.3;
+    margin:0 0 18px;
+  }
+  .page-lead{
+    font-size:15.5px;
+    line-height:1.9;
+    color:var(--ink-soft);
+    margin:0 0 16px;
+  }
+  .page-list{
+    margin:0 0 4px;
+    padding-left:20px;
+    font-size:15.5px;
+    line-height:1.9;
+    color:var(--ink-soft);
+  }
+  .page-list li{ margin-bottom:8px; }
+  .page-actions{ margin:28px 0 0; }
+  .btn{
+    display:inline-block;
+    font-size:14px;
+    color:var(--ink);
+    text-decoration:none;
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:10px 18px;
+  }
+  .btn:hover{ color:var(--accent); border-color:var(--accent); }
+  /* 主按钮：底色用强调色，文字用页面底色，浅色/暗色主题下都够对比 */
+  .btn-primary{
+    color:var(--bg);
+    background:var(--accent);
+    border-color:var(--accent);
+  }
+  .btn-primary:hover{ color:var(--bg); border-color:var(--accent); opacity:.9; }
+  .btn:focus-visible{
+    outline:2px solid var(--accent);
+    outline-offset:2px;
+  }
+
   @media (min-width:600px){
     .section{ padding:72px 32px; }
     .hero{ padding:0 32px; }
@@ -453,246 +548,8 @@
 </head>
 <body>
 
-  <nav class="top-nav">
-    <a href="#about">关于我</a>
-    <a href="#study">学习经历</a>
-    <a href="#intern">实习经历</a>
-    <a href="#project">项目经历</a>
-    <a href="#trait">性格特质</a>
-    <a href="#hobby">兴趣爱好</a>
-    <a href="#todo">待办清单</a>
-    <a href="#contact">联系方式</a>
-  </nav>
-
-  <header>
-    <section class="hero">
-      <p class="eyebrow">神针大学 · 计算机科学与技术 · 大三在读</p>
-      <h1>陈屿</h1>
-      <p class="role">写代码，也写日记的 <span class="accent">CS</span> 学生</p>
-      <p class="desc">
-        喜欢把复杂的问题拆成小块解决，也喜欢在深夜给自己的项目取一些奇怪的名字。
-        这个页面记录了我大学三年里读过的书、踩过的坑、做过的东西。
-      </p>
-    </section>
-  </header>
-
-  <main class="site-main">
-
-  <section class="section" id="about">
-    <div class="section-head">
-    <p class="section-label">01 · 关于我</p>
-    <h2>关于我</h2>
-    </div>
-    <div class="section-body">
-    <p>
-      我是陈屿，神针大学计算机科学与技术专业的一名大三学生。
-      高考报志愿那年，我把六个平行志愿全填了计算机——原因很朴素，
-      初三时用 Scratch 拼出了人生第一个会动的小游戏，从那以后就没停下来。
-    </p>
-    <p>
-      我不算是那种一坐下来就能写八小时代码的人，但我很擅长在卡住的时候
-      <span class="accent">换一个角度重新想问题</span>。大一学 C 语言时挂过一次链表作业的分，
-      后来干脆把数据结构的所有代码手写实现了一遍，现在反而是我最扎实的部分。
-    </p>
-    <p>
-      课余时间我在学校的"启明"编程社里负责技术培训，也喜欢把学到的东西
-      写成博客——不追求专业，只求半年后自己还能看懂。
-    </p>
-    </div>
-  </section>
-
-  <section class="section" id="study">
-    <div class="section-head">
-    <p class="section-label">02 · 学习经历</p>
-    <h2>学习经历</h2>
-    </div>
-    <div class="section-body">
-      <div class="entry-grid">
-    <div class="entry">
-      <p class="entry-date">2025.09 — 至今</p>
-      <p class="entry-title">"启明"编程社 <span class="sub">技术部部长</span></p>
-      <p class="entry-desc">
-        带队为大一新生开设每周一次的算法与 Git 协作培训，把自己踩过的坑整理成了一份
-        十二周的入门讲义，目前还在被学弟学妹传阅。
-      </p>
-    </div>
-
-    <div class="entry">
-      <p class="entry-date">2024.10</p>
-      <p class="entry-title">ICPC 区域赛 <span class="sub">铜奖</span></p>
-      <p class="entry-desc">
-        与两位队友组队参赛，负责图论与动态规划相关题目，比赛中因为一次读题失误
-        错失金牌线，此后养成了做题先画样例的习惯。
-      </p>
-    </div>
-
-    <div class="entry">
-      <p class="entry-date">2024.06</p>
-      <p class="entry-title">全国大学生数学建模竞赛 <span class="sub">省一等奖</span></p>
-      <p class="entry-desc">
-        三天两夜完成城市共享单车调度优化建模，负责数据清洗与模型代码实现，
-        第一次体会到"跨专业合作"比想象中难得多，也有趣得多。
-      </p>
-    </div>
-
-    <div class="entry">
-      <p class="entry-date">2023.09 — 2024.01</p>
-      <p class="entry-title">操作系统课程设计 <span class="sub">优秀</span></p>
-      <p class="entry-desc">
-        与同学合作在 xv6 基础上实现了简易的虚拟内存管理和多级反馈队列调度，
-        这门课让我第一次理解"计算机是怎么骗自己内存很大"的。
-      </p>
-    </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="intern">
-    <div class="section-head">
-    <p class="section-label">03 · 实习经历</p>
-    <h2>实习经历</h2>
-    </div>
-    <div class="section-body">
-      <div class="entry-grid">
-    <div class="entry">
-      <p class="entry-date">2025.07 — 2025.09</p>
-      <p class="entry-title">格物数据 <span class="sub">算法实习生 · 人工智能实验室</span></p>
-      <p class="entry-desc">
-        参与推荐系统召回模块的迭代，负责特征工程和离线评估脚本的编写，
-        将用户行为序列特征接入模型后，离线 AUC 提升了 2.3 个百分点。
-        第一次感受到"模型上线只是开始"，后续的监控和迭代才是大头。
-      </p>
-    </div>
-
-    <div class="entry">
-      <p class="entry-date">2024.07 — 2024.08</p>
-      <p class="entry-title">云帆科技 <span class="sub">后端开发实习生 · 基础架构组</span></p>
-      <p class="entry-desc">
-        参与内部工单系统的重构，把一个慢查询接口的响应时间从 1.2s 优化到 180ms，
-        并为遗留代码补齐了约 40% 的单元测试覆盖率。学会了在陌生代码库里
-        "先别急着改，先读懂再动手"。
-      </p>
-    </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="project">
-    <div class="section-head">
-    <p class="section-label">04 · 项目经历</p>
-    <h2>项目经历</h2>
-    </div>
-    <div class="section-body">
-      <div class="entry-grid entry-grid--lead">
-    <div class="entry">
-      <p class="entry-date">2025.03 — 2025.06</p>
-      <p class="entry-title">拾光 <span class="sub">校园二手交易小程序 · 独立开发</span></p>
-      <p class="entry-desc">
-        因为总在宿舍群里刷到"求购台灯"的消息，干脆自己写了一个面向本校的
-        二手交易小程序，上线后陆续有三百多名同学注册使用。
-      </p>
-    </div>
-
-    <div class="entry">
-      <p class="entry-date">2024.11 — 2024.12</p>
-      <p class="entry-title">贪吃蛇强化学习 AI <span class="sub">课程结课项目</span></p>
-      <p class="entry-desc">
-        用 DQN 训练了一个会玩贪吃蛇的 AI，从一开始撞墙都不会躲，到后来能稳定
-        吃到六十多分，是我第一次亲眼看着一个模型"学会"东西。
-      </p>
-    </div>
-
-    <div class="entry">
-      <p class="entry-date">2023.12 至今</p>
-      <p class="entry-title">个人博客与待办系统 <span class="sub">持续维护</span></p>
-      <p class="entry-desc">
-        最初只是想要一个记笔记的地方，后来陆续加上了待办清单和阅读记录，
-        现在是我每天打开次数最多的网站，没有之一。
-      </p>
-    </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="trait">
-    <div class="section-head">
-    <p class="section-label">05 · 性格特质</p>
-    <h2>性格特质</h2>
-    </div>
-    <div class="section-body">
-    <p>
-      好奇心强，对没接触过的技术会忍不住想搞懂原理；逻辑清晰但不死板，
-      习惯先把问题拆解成小块，也接受"先跑通再优化"这种不完美的中间状态；
-      在团队里偏向"粘合剂"角色，不是技术最强的人，但擅长同步进度、拉齐认知。
-    </p>
-    <div class="tag-list">
-      <span class="tag">逻辑思维</span>
-      <span class="tag">好奇心强</span>
-      <span class="tag">抗压能力</span>
-      <span class="tag">团队协作</span>
-      <span class="tag">表达沟通</span>
-      <span class="tag">执行力</span>
-    </div>
-    </div>
-  </section>
-
-  <section class="section" id="hobby">
-    <div class="section-head">
-    <p class="section-label">06 · 兴趣爱好</p>
-    <h2>兴趣爱好</h2>
-    </div>
-    <div class="section-body">
-    <div class="hobby-list">
-      <div>
-        <p class="hobby-name">攀岩</p>
-        <p class="hobby-desc">大二被室友拉去岩馆一次就上瘾，喜欢那种必须完全专注的状态。</p>
-      </div>
-      <div>
-        <p class="hobby-name">电子音乐制作</p>
-        <p class="hobby-desc">用 Ableton 瞎捣鼓节拍，产出大多不能听，但过程很解压。</p>
-      </div>
-      <div>
-        <p class="hobby-name">科幻小说</p>
-        <p class="hobby-desc">刘慈欣和特德·姜的书翻来覆去看，喜欢设定先行的叙事方式。</p>
-      </div>
-      <div>
-        <p class="hobby-name">撸猫</p>
-        <p class="hobby-desc">在学校后山投喂过的野猫加起来能凑一支球队，各个都有名字。</p>
-      </div>
-      <div>
-        <p class="hobby-name">烘焙</p>
-        <p class="hobby-desc">做面包被我当成另一种调参，温度差五度结果完全不同。</p>
-      </div>
-      <div>
-        <p class="hobby-name">羽毛球</p>
-        <p class="hobby-desc">每周雷打不动约球两次，主要目的是把久坐欠下的债还回去。</p>
-      </div>
-    </div>
-    </div>
-  </section>
-
-  <section class="section" id="todo">
-    <div class="section-head">
-    <p class="section-label">07 · 待办清单</p>
-    <h2>待办清单</h2>
-    </div>
-    <div class="section-body">
-    <!-- 待办清单由 React 渲染：src/main.tsx 把 <TodoApp /> 挂到这里 -->
-    <div id="todo-root"></div>
-    </div>
-  </section>
-
-  </main>
-
-  <footer class="footer" id="contact">
-    <h2>联系方式</h2>
-    <ul class="contact-list">
-      <li>邮箱　<a href="mailto:chenyu@shenzhen-univ.example.com">chenyu@shenzhen-univ.example.com</a></li>
-      <li>GitHub　<span class="placeholder">github.com/chenyu-dev</span></li>
-      <li>所在地　神针市</li>
-    </ul>
-    <p class="stamp">神针大学 · 信息与软件学院 · 本页内容为示例，可自由替换为真实经历</p>
-  </footer>
+  <!-- W13：本页只是应用外壳。首页 / 待办 / 404 都由 src/App.tsx 的路由渲染到 #root -->
+  <div id="root"></div>
 
   <!-- Vite 入口：开发时 npm run dev 直接跑 TSX；npm run build 打包到 dist/ -->
   <script type="module" src="/src/main.tsx"></script>
