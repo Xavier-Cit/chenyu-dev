@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 // 轨道 B：UI 行为验证——页面由 State 驱动。每个用例同时核对两样东西：
 // ① 用户看到的页面（按角色 / 名字查元素，不用 querySelector）；
-// ② TodoApp 在开发模式下打到控制台的 todos 数组（就是 State 本身）。
+// ② TodoPage 在开发模式下打到控制台的 todos 数组（就是 State 本身）。
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { TodoApp } from '../src/components/TodoApp';
+import { TodoPage } from '../src/pages/TodoPage';
 import { ThemeProvider } from '../src/theme';
 import type { Todo } from '../src/todo';
 
@@ -46,16 +46,16 @@ function item(text: string): HTMLElement {
   return li;
 }
 
-// TodoApp 现在依赖 ThemeContext，测试里统一用这个助手包一层 Provider
+// TodoPage 现在依赖 ThemeContext，测试里统一用这个助手包一层 Provider
 function renderApp() {
   return render(
     <ThemeProvider>
-      <TodoApp />
+      <TodoPage />
     </ThemeProvider>,
   );
 }
 
-describe('TodoApp：页面 = State', () => {
+describe('TodoPage：页面 = State', () => {
   it('输入“任务A”点添加：输入框清空，列表多一项，控制台数组同步', () => {
     renderApp();
     add('任务A');

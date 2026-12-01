@@ -3,7 +3,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { ThemeProvider } from '../src/theme';
-import { TodoApp } from '../src/components/TodoApp';
+import { TodoPage } from '../src/pages/TodoPage';
 
 afterEach(() => {
   cleanup();
@@ -15,7 +15,7 @@ describe('惰性初始化 + 单 Effect 写入', () => {
     localStorage.setItem('todos', JSON.stringify([{ id: 1, text: '测试任务', completed: false }]));
     render(
       <ThemeProvider>
-        <TodoApp />
+        <TodoPage />
       </ThemeProvider>,
     );
     // 页面读到了存档
