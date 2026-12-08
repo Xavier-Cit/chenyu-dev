@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import type { Todo } from '../todo';
 
 export interface TodoItemProps {
@@ -7,7 +8,13 @@ export interface TodoItemProps {
   onEdit: (id: number) => void;
 }
 
-export function TodoItem({ todo, onToggle, onDelete, onEdit }: TodoItemProps) {
+// W14：用 React.memo 包裹，仅在 todo 或回调 props 引用变化时重渲染
+export const TodoItem = memo(function TodoItem({
+  todo,
+  onToggle,
+  onDelete,
+  onEdit,
+}: TodoItemProps) {
   // W14：开发模式下观察每条待办的重渲染（打包上线后不会打印）
   if (import.meta.env.DEV) {
     console.log('[TodoItem render]', todo.id, todo.text);
@@ -37,4 +44,4 @@ export function TodoItem({ todo, onToggle, onDelete, onEdit }: TodoItemProps) {
       </button>
     </li>
   );
-}
+});

@@ -1,6 +1,6 @@
 // W14：自定义 Hook，只负责复用待办列表的增删改状态逻辑，不负责 localStorage 持久化。
-// 每次调用 useTodos 都会建立各自独立的 useState，逻辑复用 ≠ 状态共享。
-import { useState } from 'react';
+// useCallback 放在 Hook 内部（页面拿不到 setTodos），配合函数式更新保证回调引用稳定。
+import { useCallback, useState } from 'react';
 import {
   type TextError,
   type Todo,
@@ -18,26 +18,29 @@ export function useTodos(initialTodos: Todo[] = [], idGen?: () => number) {
   const [nextId] = useState<() => number>(() => idGen ?? createIdGen());
   const [todos, setTodos] = useState<Todo[]>(initialTodos);
 
-  function addTodo(raw: string): ActionResult {
-    const checked = checkText(raw);
-    if (!checked.ok) return checked;
-    const id = nextId();
-    setTodos((prev) => {
-      const res = addTodoRule(prev, checked.text, id);
-      return res.ok ? res.todos : prev;
-    });
-    return { ok: true };
-  }
+  const addTodo = useCallback(
+    (raw: string): ActionResult => {
+      const checked = checkText(raw);
+      if (!checked.ok) return checked;
+      const id = nextId();
+      setTodos((prev) => {
+        const res = addTodoRule(prev, checked.text, id);
+        return res.ok ? res.todos : prev;
+      });
+      return { ok: true };
+    },
+    [nextId],
+  );
 
-  function toggleTodo(id: number): void {
+  const toggleTodo = useCallback((id: number): void => {
     setTodos((prev) => toggleTodoRule(prev, id));
-  }
+  }, []);
 
-  function removeTodo(id: number): void {
+  const removeTodo = useCallback((id: number): void => {
     setTodos((prev) => removeTodoRule(prev, id));
-  }
+  }, []);
 
-  function editTodo(id: number, raw: string): ActionResult {
+  const editTodo = useCallback((id: number, raw: string): ActionResult => {
     const checked = checkText(raw);
     if (!checked.ok) return checked;
     setTodos((prev) => {
@@ -45,7 +48,7 @@ export function useTodos(initialTodos: Todo[] = [], idGen?: () => number) {
       return res.ok ? res.todos : prev;
     });
     return { ok: true };
-  }
+  }, []);
 
   return { todos, addTodo, toggleTodo, removeTodo, editTodo };
 }

@@ -1,6 +1,6 @@
-// W14：改用自定义 Hook useTodos 复用增删改逻辑，localStorage 持久化仍留在本页。
-// 路由切换会卸载本页（useState 重置），靠惰性初始化重新读 localStorage 恢复数据。
-import { useEffect, useState } from 'react';
+// W14：改用自定义 Hook useTodos 复用增删改逻辑，localStorage 持久化仍留在本页；
+// 配合 React.memo(TodoItem)、useTodos 内部 useCallback 与本页 useMemo 减少打字时的无意义重渲染。
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   type Filter,
   type TextError,
@@ -48,6 +48,12 @@ export function TodoPage() {
     initial.broken ? { text: '之前保存的待办读取失败，已从空白开始。', isError: true } : NO_MSG,
   );
 
+  // 保存最新 todos 引用，让 handleEdit 的 useCallback 无需把 todos 放进依赖数组，避免打字或编辑后破坏 memo
+  const todosRef = useRef(todos);
+  useEffect(() => {
+    todosRef.current = todos;
+  }, [todos]);
+
   // 开发时把 todos 打到控制台，方便核对“页面 = State”（打包上线后不会打印）
   useEffect(() => {
     if (import.meta.env.DEV) console.log('[todos]', todos);
@@ -60,29 +66,35 @@ export function TodoPage() {
   }, [todos]);
 
   // 返回 true 表示改动生效；失败时显示对应提示
-  function report(result: ActionResult, texts: Record<TextError, string>): boolean {
+  const report = useCallback((result: ActionResult, texts: Record<TextError, string>): boolean => {
     if (!result.ok) {
       setMsg({ text: texts[result.error], isError: true });
       return false;
     }
     setMsg(NO_MSG);
     return true;
-  }
+  }, []);
 
-  function handleAdd(text: string): boolean {
-    return report(addTodo(text), ADD_ERROR);
-  }
+  const handleAdd = useCallback(
+    (text: string): boolean => report(addTodo(text), ADD_ERROR),
+    [addTodo, report],
+  );
 
-  function handleEdit(id: number): void {
-    const current = todos.find((t) => t.id === id);
-    if (!current) return;
-    const answer = prompt('修改待办', current.text);
-    if (answer === null) return; // 点了取消
-    if (answer.trim() === current.text) return; // 没改动就不保存
-    report(editTodo(id, answer), EDIT_ERROR);
-  }
+  const handleEdit = useCallback(
+    (id: number): void => {
+      const current = todosRef.current.find((t) => t.id === id);
+      if (!current) return;
+      const answer = prompt('修改待办', current.text);
+      if (answer === null) return; // 点了取消
+      if (answer.trim() === current.text) return; // 没改动就不保存
+      report(editTodo(id, answer), EDIT_ERROR);
+    },
+    [editTodo, report],
+  );
 
-  const shown = filterTodos(todos, filter);
+  // 缓存过滤结果：仅在 todos 或 filter 变化时重新过滤，输入打字时复用同一数组引用
+  const shown = useMemo(() => filterTodos(todos, filter), [todos, filter]);
+  // 简单计数开销极小，不做 useMemo
   const done = todos.filter((t) => t.completed).length;
 
   return (
