@@ -1,23 +1,16 @@
-// W13：原 TodoApp 整体提升为「/todos 这一页」的页面组件。
-// 状态逻辑、业务函数调用、localStorage 持久化全部原样搬过来，一行没改；
-// 变化只有两处：函数改名 TodoPage，外面多一层页面标题。
+// W14：改用自定义 Hook useTodos 复用增删改逻辑，localStorage 持久化仍留在本页。
 // 路由切换会卸载本页（useState 重置），靠惰性初始化重新读 localStorage 恢复数据。
 import { useEffect, useState } from 'react';
 import {
   type Filter,
-  type Result,
   type TextError,
-  type Todo,
   MAX_LEN,
-  addTodo,
   createIdGen,
   filterTodos,
-  removeTodo,
-  toggleTodo,
-  updateTodo,
 } from '../todo';
 import { loadTodos, saveTodos } from '../storage';
 import { useTheme } from '../theme';
+import { type ActionResult, useTodos } from '../hooks/useTodos';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { TodoForm } from '../components/TodoForm';
 import { TodoFilters } from '../components/TodoFilters';
@@ -48,7 +41,8 @@ export function TodoPage() {
   const [newId] = useState(() => createIdGen());
   const [initial] = useState(() => loadTodos(newId));
 
-  const [todos, setTodos] = useState<Todo[]>(initial.todos);
+  const { todos, addTodo, toggleTodo, removeTodo, editTodo } = useTodos(initial.todos, newId);
+  const [draft, setDraft] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
   const [msg, setMsg] = useState<Msg>(
     initial.broken ? { text: '之前保存的待办读取失败，已从空白开始。', isError: true } : NO_MSG,
@@ -61,29 +55,22 @@ export function TodoPage() {
 
   // 单 Effect 写入：todos 一变就存一次。惰性初始化保证首次渲染时 todos 已经是存档内容，
   // 所以第一次写入写回的是读到的数据，不会用空数组把存档覆盖掉。
-  // 不再在 effect 里 setMsg：react-hooks 的 set-state-in-effect 规则禁止在 effect 里同步 setState
   useEffect(() => {
     saveTodos(todos);
   }, [todos]);
 
-  // 改数据 → 重渲染；持久化交给上面的 useEffect，不在这里直接写 localStorage
-  function commit(next: Todo[]): void {
-    setTodos(next);
-  }
-
   // 返回 true 表示改动生效；失败时显示对应提示
-  function apply(result: Result, texts: Record<TextError, string>): boolean {
+  function report(result: ActionResult, texts: Record<TextError, string>): boolean {
     if (!result.ok) {
       setMsg({ text: texts[result.error], isError: true });
       return false;
     }
     setMsg(NO_MSG);
-    commit(result.todos);
     return true;
   }
 
   function handleAdd(text: string): boolean {
-    return apply(addTodo(todos, text, newId()), ADD_ERROR);
+    return report(addTodo(text), ADD_ERROR);
   }
 
   function handleEdit(id: number): void {
@@ -92,7 +79,7 @@ export function TodoPage() {
     const answer = prompt('修改待办', current.text);
     if (answer === null) return; // 点了取消
     if (answer.trim() === current.text) return; // 没改动就不保存
-    apply(updateTodo(todos, id, answer), EDIT_ERROR);
+    report(editTodo(id, answer), EDIT_ERROR);
   }
 
   const shown = filterTodos(todos, filter);
@@ -109,15 +96,15 @@ export function TodoPage() {
           <ThemeToggle />
           <span className="todo-theme">当前主题：{theme === 'light' ? '浅色' : '深色'}</span>
         </div>
-        <TodoForm onAdd={handleAdd} />
+        <TodoForm value={draft} onChange={setDraft} onAdd={handleAdd} />
         <TodoFilters filter={filter} onChange={setFilter} />
         <p className={msg.isError ? 'todo-msg is-error' : 'todo-msg'} role="status">
           {msg.text}
         </p>
         <TodoList
           todos={shown}
-          onToggle={(id) => commit(toggleTodo(todos, id))}
-          onDelete={(id) => commit(removeTodo(todos, id))}
+          onToggle={toggleTodo}
+          onDelete={removeTodo}
           onEdit={handleEdit}
         />
         <p className="todo-empty" hidden={shown.length > 0}>

@@ -1,4 +1,4 @@
-// 应用根组件：路由表就写在这里（三个路由，不抽 routes.tsx —— 抽出去只是多一层文件）。
+// 应用根组件：路由表就写在这里（四个路由，不抽 routes.tsx —— 抽出去只是多一层文件）。
 //
 // 两条硬约束：
 // 1. ThemeProvider 在 Routes 外层。它在路由切换时不重新挂载，主题状态才不会被重置。
@@ -8,6 +8,7 @@ import { BrowserRouter, NavLink, Route, Routes, type NavLinkRenderProps } from '
 import { ThemeProvider } from './theme';
 import { HomePage } from './pages/HomePage';
 import { TodoPage } from './pages/TodoPage';
+import { ArchivePage } from './pages/ArchivePage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
 // 当前页高亮：只认 NavLink 给的 isActive，判断逻辑不散落在 JSX 里
@@ -27,12 +28,16 @@ export function App() {
           <NavLink to="/todos" className={navClass}>
             Todo
           </NavLink>
+          <NavLink to="/archive" className={navClass}>
+            Archive
+          </NavLink>
         </nav>
 
         <main className="app-main">
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/todos" element={<TodoPage />} />
+            <Route path="/archive" element={<ArchivePage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </main>
